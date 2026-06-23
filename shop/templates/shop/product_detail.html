@@ -1,0 +1,95 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} - TRIUMPH{% endblock %}
+
+{% block content %}
+<section class="container product-detail section-block">
+    <div class="product-gallery">
+        <div class="product-gallery__main">
+            <img id="mainProductImage" src="{{ product.main_image_url }}" alt="{{ product.name }}">
+        </div>
+        <div class="product-gallery__thumbs">
+            <button type="button" class="is-active" data-image="{{ product.main_image_url }}">
+                <img src="{{ product.main_image_url }}" alt="{{ product.name }}">
+            </button>
+            {% for image in product.images.all %}
+                {% if image.url and not forloop.first %}
+                    <button type="button" data-image="{{ image.url }}">
+                        <img src="{{ image.url }}" alt="{{ image.alt|default:product.name }}">
+                    </button>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="product-info-panel">
+        {% if product.category %}<a href="{% url 'category_products' product.category.slug %}" class="product-category">{{ product.category.name }}</a>{% endif %}
+        <h1>{{ product.name }}</h1>
+        {% if product.brand %}<p class="product-brand-line">Бренд: <strong>{{ product.brand }}</strong></p>{% endif %}
+        <div class="price-row price-row--large">
+            <p class="price">{{ product.price }} ₽</p>
+            {% if product.old_price %}<p class="old-price">{{ product.old_price }} ₽</p>{% endif %}
+            {% if product.discount_percent %}<span class="discount-chip">-{{ product.discount_percent }}%</span>{% endif %}
+        </div>
+        {% if product.description %}<p class="product-detail-description">{{ product.description }}</p>{% endif %}
+
+        <form method="post" action="{% url 'cart_add' product.id %}" class="detail-buy-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if product.sizes.all %}
+                <label class="form-label">Размер</label>
+                <div class="size-picker">
+                    {% for size in product.sizes.all %}
+                        {% if size.stock > 0 %}
+                            <label>
+                                <input type="radio" name="size" value="{{ size.name }}" {% if forloop.first %}checked{% endif %}>
+                                <span>{{ size.name }}</span>
+                            </label>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <label class="form-label mt-3">Количество</label>
+            <input type="number" name="quantity" class="form-control quantity-input" value="1" min="1" max="20">
+            <button type="submit" class="btn btn-danger btn-lg w-100 mt-3">Добавить в корзину</button>
+        </form>
+        <form method="post" action="{% url 'toggle_favorite' product.id %}" class="mt-2">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="favorite-btn favorite-btn--wide {% if product.id in favorite_ids %}is-active{% endif %}">
+                <i class="{% if product.id in favorite_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                {% if product.id in favorite_ids %}Убрать из избранного{% else %}Добавить в избранное{% endif %}
+            </button>
+        </form>
+        <div class="product-benefits">
+            <div><i class="fas fa-truck-fast"></i><span>Доставка по РФ</span></div>
+            <div><i class="fas fa-rotate-left"></i><span>Возврат 14 дней</span></div>
+            <div><i class="fas fa-shield-halved"></i><span>Проверенные товары</span></div>
+        </div>
+    </div>
+</section>
+
+{% if related %}
+<section class="container section-block section-block--tight">
+    <div class="section-heading">
+        <span>Похожие товары</span>
+        <h2>Из этой категории</h2>
+    </div>
+    <div class="product-grid">
+        {% for product in related %}
+            {% include 'shop/includes/product_card.html' with product=product %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<script>
+document.querySelectorAll('.product-gallery__thumbs button').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.getElementById('mainProductImage').src = button.dataset.image;
+        document.querySelectorAll('.product-gallery__thumbs button').forEach((item) => item.classList.remove('is-active'));
+        button.classList.add('is-active');
+    });
+});
+</script>
+{% endblock %}

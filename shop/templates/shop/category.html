@@ -1,0 +1,50 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ category.name }} - TRIUMPH{% endblock %}
+
+{% block content %}
+<section class="catalog-hero catalog-hero--compact" style="--catalog-image: url('{{ category.hero_image_url }}');">
+    <div class="container">
+        <a class="breadcrumb-link" href="{% url 'home' %}">Каталог</a>
+        <h1>{{ category.name }}</h1>
+        {% if products %}<p>{{ products|length }} товаров в разделе</p>{% endif %}
+    </div>
+</section>
+
+{% if children %}
+<section class="container section-block">
+    <div class="section-heading">
+        <span>Раздел</span>
+        <h2>Подкатегории</h2>
+    </div>
+    <div class="category-grid category-grid--mini">
+        {% for child in children %}
+            <a href="{% url 'category_products' child.slug %}" class="category-card category-card--mini category-card--{{ child.slug }}">
+                <img src="{% if child.image %}{{ child.image.url }}{% else %}{{ child.fallback_image_url }}{% endif %}" alt="{{ child.name }}" loading="lazy">
+                <span>{{ child.name }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="container section-block">
+    <div class="section-heading">
+        <span>Товары</span>
+        <h2>{% if children %}Все товары раздела{% else %}{{ category.name }}{% endif %}</h2>
+    </div>
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+                {% include 'shop/includes/product_card.html' with product=product %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>В этом разделе пока нет товаров</h2>
+            <p>Загляните в другие категории или вернитесь позже.</p>
+            <a href="{% url 'home' %}" class="btn btn-dark">Вернуться в каталог</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

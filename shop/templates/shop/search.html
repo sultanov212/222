@@ -1,0 +1,29 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Поиск - TRIUMPH{% endblock %}
+
+{% block content %}
+<section class="container section-block">
+    <div class="section-heading">
+        <span>Поиск</span>
+        {% if query %}<h1>Результаты по запросу «{{ query }}»</h1>{% else %}<h1>Что ищем?</h1>{% endif %}
+    </div>
+
+    {% if query and products %}
+        <div class="product-grid">
+            {% for product in products %}
+                {% include 'shop/includes/product_card.html' with product=product %}
+            {% endfor %}
+        </div>
+    {% elif query %}
+        <div class="empty-state">
+            <h2>Ничего не найдено</h2>
+            <p>Попробуйте другой запрос: например, «перчатки», «Nike», «бокс» или «бег».</p>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Введите название товара, бренда, категории или вида спорта в строке поиска.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+<article class="product-card">
+    <a href="{% url 'product_detail' product.id %}" class="product-card__image" aria-label="Открыть {{ product.name }}">
+        <img src="{{ product.main_image_url }}" alt="{{ product.name }}" loading="lazy">
+        <div class="product-badges">
+            {% if product.is_new %}<span>New</span>{% endif %}
+            {% if product.discount_percent %}<span>-{{ product.discount_percent }}%</span>{% endif %}
+        </div>
+    </a>
+    <div class="product-card__body">
+        <div class="product-card__meta">
+            {% if product.category %}<span class="product-category">{{ product.category.name }}</span>{% endif %}
+            {% if product.brand %}<span class="product-brand">{{ product.brand }}</span>{% endif %}
+        </div>
+        <h3><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
+        {% if product.description %}<p class="product-description">{{ product.description|truncatewords:12 }}</p>{% endif %}
+        <div class="price-row">
+            <p class="price">{{ product.price }} ₽</p>
+            {% if product.old_price %}<p class="old-price">{{ product.old_price }} ₽</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cart_add' product.id %}" class="product-actions">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if product.sizes.all %}
+                <select name="size" class="form-select form-select-sm" aria-label="Размер">
+                    {% for size in product.sizes.all %}
+                        {% if size.stock > 0 %}<option value="{{ size.name }}">{{ size.name }}</option>{% endif %}
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <button type="submit" class="btn btn-dark">В корзину</button>
+        </form>
+        <form method="post" action="{% url 'toggle_favorite' product.id %}" class="favorite-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="favorite-btn {% if product.id in favorite_ids %}is-active{% endif %}" aria-label="В избранное">
+                <i class="{% if product.id in favorite_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                {% if product.id in favorite_ids %}В избранном{% else %}В избранное{% endif %}
+            </button>
+        </form>
+    </div>
+</article>

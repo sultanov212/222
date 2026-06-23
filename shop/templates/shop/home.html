@@ -1,0 +1,69 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}TRIUMPH - спортивная экипировка для тренировок{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+    <div class="container hero-banner__content">
+        <p class="eyebrow">Спортивный каталог нового уровня</p>
+        <h1>TRIUMPH</h1>
+        <p class="hero-copy">Форма, обувь, аксессуары и экипировка для тренировок: удобные категории, размеры, избранное и быстрый заказ.</p>
+        <div class="hero-actions">
+            <a href="{% url 'category_products' 'sports' %}" class="btn btn-danger">Выбрать вид спорта</a>
+            <a href="{% url 'category_products' 'men' %}" class="btn btn-outline-light">Смотреть каталог</a>
+        </div>
+    </div>
+</section>
+
+<section class="container section-block">
+    <div class="section-heading section-heading--row">
+        <div>
+            <span>Каталог</span>
+            <h2>Основные разделы</h2>
+        </div>
+        <p>Раздел «Акции» убран — скидочные товары собраны в понятной категории «Скидки».</p>
+    </div>
+    <div class="category-grid category-grid--mini home-category-grid">
+        {% for cat in featured_categories %}
+            <a href="{% url 'category_products' cat.slug %}" class="category-card category-card--mini category-card--{{ cat.slug }}">
+                <img src="{% if cat.image %}{{ cat.image.url }}{% else %}{{ cat.fallback_image_url }}{% endif %}" alt="{{ cat.name }}" loading="lazy">
+                <span>{{ cat.name }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if sport_categories %}
+<section class="container section-block section-block--tight">
+    <div class="section-heading">
+        <span>Виды спорта</span>
+        <h2>Тренируйтесь в своём стиле</h2>
+    </div>
+    <div class="quick-category-row">
+        {% for cat in sport_categories %}
+            <a href="{% url 'category_products' cat.slug %}">{{ cat.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="container section-block">
+    <div class="section-heading section-heading--row">
+        <div>
+            <span>В наличии</span>
+            <h2>Новые товары</h2>
+        </div>
+        <a href="{% url 'search' %}" class="section-link">Перейти к поиску</a>
+    </div>
+    <div class="product-grid product-grid--shop">
+        {% for product in products|slice:":12" %}
+            {% include 'shop/includes/product_card.html' with product=product %}
+        {% empty %}
+            <div class="empty-state">
+                <h3>Товары пока не добавлены</h3>
+                <p>Запустите миграции или добавьте позиции через админ-панель.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

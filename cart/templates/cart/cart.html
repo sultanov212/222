@@ -1,0 +1,44 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Корзина - TRIUMPH{% endblock %}
+
+{% block content %}
+<section class="container section-block">
+    <div class="section-heading">
+        <span>Покупка</span>
+        <h1>Корзина</h1>
+    </div>
+
+    {% if items %}
+        <div class="cart-layout">
+            <div class="cart-items">
+                {% for item in items %}
+                    <article class="cart-item">
+                        <img src="{{ item.product.main_image_url }}" alt="{{ item.product.name }}">
+                        <div>
+                            <h3><a href="{% url 'product_detail' item.product.id %}">{{ item.product.name }}</a></h3>
+                            {% if item.size %}<p>Размер: <strong>{{ item.size }}</strong></p>{% endif %}
+                            <p>{{ item.quantity }} × {{ item.product.price }} ₽</p>
+                        </div>
+                        <div class="cart-item__total">{{ item.subtotal }} ₽</div>
+                        <a href="{% url 'cart_remove' item.key %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+                    </article>
+                {% endfor %}
+            </div>
+            <aside class="cart-summary">
+                <h2>Итого</h2>
+                <div class="summary-line"><span>Товары</span><strong>{{ cart_count }}</strong></div>
+                <div class="summary-line"><span>Сумма</span><strong>{{ total }} ₽</strong></div>
+                <a href="{% url 'order_create' %}" class="btn btn-danger w-100">Оформить заказ</a>
+                <a href="{% url 'home' %}" class="btn btn-outline-dark w-100 mt-2">Продолжить покупки</a>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>Корзина пуста</h2>
+            <p>Добавьте товары из каталога, чтобы оформить заказ.</p>
+            <a href="{% url 'home' %}" class="btn btn-dark">Вернуться в каталог</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Заказ оформлен - TRIUMPH{% endblock %}
+
+{% block content %}
+<section class="container section-block">
+    <div class="empty-state">
+        <h1>Заказ №{{ order.id }} оформлен</h1>
+        <p>Спасибо за покупку. Мы свяжемся с вами для подтверждения доставки.</p>
+        <a href="{% url 'home' %}" class="btn btn-dark">Вернуться в каталог</a>
+    </div>
+</section>
+{% endblock %}

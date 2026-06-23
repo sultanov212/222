@@ -1,0 +1,93 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Профиль - TRIUMPH{% endblock %}
+
+{% block content %}
+<section class="container section-block">
+    <div class="section-heading">
+        <span>Личный кабинет</span>
+        <h1>Профиль</h1>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="list-group profile-menu">
+                <a href="?tab=orders" class="list-group-item list-group-item-action {% if request.GET.tab == 'orders' or not request.GET.tab %}active{% endif %}">
+                    <i class="fas fa-shopping-bag"></i> Мои заказы
+                </a>
+                <a href="?tab=profile" class="list-group-item list-group-item-action {% if request.GET.tab == 'profile' %}active{% endif %}">
+                    <i class="fas fa-user"></i> Мои данные
+                </a>
+                <a href="?tab=wishlist" class="list-group-item list-group-item-action {% if request.GET.tab == 'wishlist' %}active{% endif %}">
+                    <i class="fas fa-heart"></i> Избранное <span class="badge bg-secondary">{{ favorites|length }}</span>
+                </a>
+                <button class="list-group-item list-group-item-action text-danger" type="button" onclick="document.getElementById('logout-form').submit();">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+                <form id="logout-form" action="{% url 'logout' %}" method="post" class="d-none">{% csrf_token %}</form>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="empty-state">
+                <h2>
+                    {% if request.GET.tab == 'profile' %}Мои данные{% elif request.GET.tab == 'wishlist' %}Избранное{% else %}Мои заказы{% endif %}
+                </h2>
+
+                {% if request.GET.tab == 'profile' %}
+                    <form method="post" action="{% url 'update_profile' %}" class="profile-form">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label">Имя</label>
+                                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ user.first_name }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label">Фамилия</label>
+                                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ user.last_name }}">
+                            </div>
+                            <div class="col-12">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" name="email" id="email" class="form-control" value="{{ user.email }}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-3">Сохранить изменения</button>
+                    </form>
+                    <hr>
+                    <h3>Пароль</h3>
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-dark">Изменить пароль</a>
+                {% elif request.GET.tab == 'wishlist' %}
+                    {% if favorites %}
+                        <div class="product-grid product-grid--compact">
+                            {% for favorite in favorites %}
+                                {% include 'shop/includes/product_card.html' with product=favorite.product %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p>Вы пока ничего не добавили в избранное.</p>
+                    {% endif %}
+                {% else %}
+                    {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead><tr><th>№ заказа</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                        <tr>
+                                            <td>{{ order.id }}</td>
+                                            <td>{{ order.created|date:"d.m.Y H:i" }}</td>
+                                            <td>{{ order.total }} ₽</td>
+                                            <td>{{ order.get_status_display }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p>У вас пока нет заказов.</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
